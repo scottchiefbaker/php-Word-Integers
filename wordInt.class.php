@@ -136,6 +136,10 @@ class wordInt {
 			throw new RuntimeException("Not enough data in dictionary file. Need $needed but only found $total.");
 		}
 
+		// Only the first $needed words can be encoded; ignore any extras so they
+		// are not accepted as valid input by string_to_number()
+		$ret = array_slice($ret, 0, $needed);
+
 		return $ret;
 	}
 }
