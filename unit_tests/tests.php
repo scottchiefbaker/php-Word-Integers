@@ -163,6 +163,24 @@ test('dictionary: extra entries are trimmed to 4096', function () {
 	assert_same("4096", $out, "word count");
 });
 
+test('dictionary: changing word_file decodes with the new file', function () {
+	$swap = temp_file("swap_", ".txt");
+	file_put_contents($swap, implode("\n", array_merge(["zzfirst"], array_slice(wordInt::get_word_list(), 1))) . "\n");
+
+	$script = temp_file("probe_", ".php");
+	file_put_contents($script, '<?php
+		require ' . var_export(__DIR__ . '/../wordInt.class.php', true) . ';
+		echo wordInt::string_to_number("Aback"), "|";
+		wordInt::$word_file = ' . var_export($swap, true) . ';
+		echo wordInt::string_to_number("Zzfirst");
+	');
+	$out = [];
+	exec("php -d error_reporting=-1 " . escapeshellarg($script) . " 2>&1", $out, $code);
+
+	assert_same(0, $code, "exit code");
+	assert_same("0|0", implode("\n", $out), "decode before and after switching word_file");
+});
+
 test('dictionary: contains exactly 4096 unique lowercase words', function () {
 	$list = wordInt::get_word_list();
 	assert_same(4096, count($list), "word count");
