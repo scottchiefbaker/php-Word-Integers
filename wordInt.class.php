@@ -25,7 +25,8 @@ class wordInt {
 	public static $word_file     = __DIR__ . "/dictionary.txt";
 
 	static function string_to_number($str) {
-		static $lookup = [];
+		// Lookup tables keyed by dictionary file, so a changed $word_file is respected
+		static $lookups = [];
 
 		// Input must be a sequence of Capitalized words (e.g. "AbbeyAback"), nothing else
 		if (!preg_match('/^(?:[A-Z][a-z]*)+$/', $str)) {
@@ -35,15 +36,19 @@ class wordInt {
 		// Split the string at all of the capital letters
 		$parts = preg_split('/(?=[A-Z])/',$str, -1, PREG_SPLIT_NO_EMPTY);
 
-		// Build the lookup table but keep it static so we only do it once
-		if (!$lookup) {
-			$list = self::get_word_list();
+		// Build the lookup table once per dictionary file
+		$file = self::$word_file;
+		if (!isset($lookups[$file])) {
+			$lookup = [];
+			$list   = self::get_word_list($file);
 
 			for ($i = 0; $i < count($list); $i++) {
 				$word          = $list[$i];
 				$lookup[$word] = $i;
 			}
+			$lookups[$file] = $lookup;
 		}
+		$lookup = $lookups[$file];
 
 		$ret = array();
 		// Find the XX bit interger for each word
@@ -111,15 +116,15 @@ class wordInt {
 	}
 
 	static function get_word_list($file = "") {
-		// Memoize the wordlist for speed
-		static $ret;
-
-		if ($ret) {
-			return $ret;
-		}
+		// Memoize the wordlist per file for speed
+		static $cache = [];
 
 		if (!$file) {
 			$file = self::$word_file;
+		}
+
+		if (isset($cache[$file])) {
+			return $cache[$file];
 		}
 
 		if (!is_readable($file)) {
@@ -138,8 +143,8 @@ class wordInt {
 
 		// Only the first $needed words can be encoded; ignore any extras so they
 		// are not accepted as valid input by string_to_number()
-		$ret = array_slice($ret, 0, $needed);
+		$cache[$file] = array_slice($ret, 0, $needed);
 
-		return $ret;
+		return $cache[$file];
 	}
 }
