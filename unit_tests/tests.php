@@ -25,8 +25,8 @@ $TEMP_FILES = [];
 // Tests
 ////////////////////////////////////////////////////////////////////////////////
 
-test('number_to_string: zero encodes to empty string', function () {
-	assert_same("", wordInt::number_to_string(0));
+test('number_to_string: zero encodes to one word (Aback)', function () {
+	assert_same("Aback", wordInt::number_to_string(0));
 });
 
 test('number_to_string: 1 encodes to one word', function () {
@@ -60,8 +60,12 @@ test('number_to_string: rejects negative numbers', function () {
 	assert_throws(fn() => wordInt::number_to_string(-1), InvalidArgumentException::class);
 });
 
-test('string_to_number: empty string decodes to zero', function () {
-	assert_same(0, wordInt::string_to_number(""));
+test('string_to_number: empty string throws InvalidArgumentException', function () {
+	assert_throws(fn() => wordInt::string_to_number(""), InvalidArgumentException::class);
+});
+
+test('string_to_number: Aback decodes to zero', function () {
+	assert_same(0, wordInt::string_to_number("Aback"));
 });
 
 test('string_to_number: decodes a single word', function () {
