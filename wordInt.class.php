@@ -59,7 +59,11 @@ class wordInt {
 		$int = 0;
 		for ($i = 0; $i < count($ret); $i++) {
 			// Integer value of this ONE word
-			$num  = $ret[$i];
+			$num = $ret[$i];
+			// Reject values that would not fit in a PHP int instead of silently wrapping
+			if ($num > (PHP_INT_MAX >> ($i * self::$bits_per_word))) {
+				throw new OverflowException("String '$str' exceeds the PHP_INT_MAX range");
+			}
 			// Bitshift the number to the left X bits to reconstruct the big integer
 			$int += $num << ($i * self::$bits_per_word);
 		}
