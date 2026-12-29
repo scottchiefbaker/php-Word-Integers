@@ -27,6 +27,11 @@ class wordInt {
 	static function string_to_number($str) {
 		static $lookup = [];
 
+		// Input must be a sequence of Capitalized words (e.g. "AbbeyAback"), nothing else
+		if (!preg_match('/^(?:[A-Z][a-z]*)+$/', $str)) {
+			throw new InvalidArgumentException("Invalid encoding '$str': expected Capitalized words");
+		}
+
 		// Split the string at all of the capital letters
 		$parts = preg_split('/(?=[A-Z])/',$str, -1, PREG_SPLIT_NO_EMPTY);
 
@@ -38,10 +43,6 @@ class wordInt {
 				$word          = $list[$i];
 				$lookup[$word] = $i;
 			}
-		}
-
-		if (!$parts) {
-			throw new InvalidArgumentException("Empty string is not a valid encoding");
 		}
 
 		$ret = array();
