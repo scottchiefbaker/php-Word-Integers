@@ -89,6 +89,20 @@ test('string_to_number: 72-bit string throws instead of wrapping', function () {
 	assert_throws(fn() => wordInt::string_to_number("ZonesZonesZonesZonesZonesZones"), OverflowException::class);
 });
 
+test('string_to_number: lowercase-first input is rejected, not truncated', function () {
+	assert_throws(fn() => wordInt::string_to_number("abbeyAback"), InvalidArgumentException::class);
+});
+
+test('string_to_number: mixed-case word is rejected', function () {
+	assert_throws(fn() => wordInt::string_to_number("aBbey"), InvalidArgumentException::class);
+});
+
+test('string_to_number: digits, spaces and non-ASCII are rejected', function () {
+	assert_throws(fn() => wordInt::string_to_number("Abbey1"), InvalidArgumentException::class);
+	assert_throws(fn() => wordInt::string_to_number("Abbey Aback"), InvalidArgumentException::class);
+	assert_throws(fn() => wordInt::string_to_number("AbbeyÉcole"), InvalidArgumentException::class);
+});
+
 test('string_to_number: unknown word throws InvalidArgumentException', function () {
 	assert_throws(fn() => wordInt::string_to_number("Zzzz"), InvalidArgumentException::class);
 });
