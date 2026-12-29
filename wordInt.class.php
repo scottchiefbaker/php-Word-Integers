@@ -40,6 +40,10 @@ class wordInt {
 			}
 		}
 
+		if (!$parts) {
+			throw new InvalidArgumentException("Empty string is not a valid encoding");
+		}
+
 		$ret = array();
 		// Find the XX bit interger for each word
 		foreach ($parts as $p) {
@@ -85,9 +89,10 @@ class wordInt {
 
 		$ret = "";
 
-		// Number of XX bit chunks needed to store this number (integer-only, no float math)
-		$groups = 0;
-		for ($n = $number; $n > 0; $n >>= self::$bits_per_word) {
+		// Number of XX bit chunks needed to store this number (integer-only, no float math).
+		// Zero still takes one chunk so the encoding is never empty.
+		$groups = 1;
+		for ($n = $number >> self::$bits_per_word; $n > 0; $n >>= self::$bits_per_word) {
 			$groups++;
 		}
 
