@@ -72,6 +72,19 @@ test('string_to_number: decodes a multi-word string', function () {
 	assert_same(4096, wordInt::string_to_number("AbackAbbey"));
 });
 
+test('string_to_number: PHP_INT_MAX decodes exactly', function () {
+	assert_same(PHP_INT_MAX, wordInt::string_to_number(wordInt::number_to_string(PHP_INT_MAX)));
+});
+
+test('string_to_number: value above PHP_INT_MAX throws OverflowException', function () {
+	$word = wordInt::number_to_string(PHP_INT_MAX) . "Abbey";
+	assert_throws(fn() => wordInt::string_to_number($word), OverflowException::class);
+});
+
+test('string_to_number: 72-bit string throws instead of wrapping', function () {
+	assert_throws(fn() => wordInt::string_to_number("ZonesZonesZonesZonesZonesZones"), OverflowException::class);
+});
+
 test('string_to_number: unknown word throws InvalidArgumentException', function () {
 	assert_throws(fn() => wordInt::string_to_number("Zzzz"), InvalidArgumentException::class);
 });
