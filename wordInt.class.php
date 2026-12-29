@@ -44,16 +44,14 @@ class wordInt {
 		// Find the XX bit interger for each word
 		foreach ($parts as $p) {
 			$p     = strtolower($p);
-			$index = $lookup[$p];
-
 			if (self::$debug) {
-				print "$p = $index<br />";
+				print "$p = " . ($lookup[$p] ?? 'missing') . "<br />";
 			}
 
-			if ($index !== false) {
-				$ret[] = $index;
+			if (isset($lookup[$p])) {
+				$ret[] = $lookup[$p];
 			} else {
-				trigger_error("Word '$p' not found in dictionary",E_USER_ERROR);
+				throw new InvalidArgumentException("Word '$p' not found in dictionary");
 			}
 		}
 
