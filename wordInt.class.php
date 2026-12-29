@@ -70,21 +70,25 @@ class wordInt {
 	static function number_to_string($number) {
 		$list = self::get_word_list();
 
-		// Make sure the input is a number
-		$number = doubleval($number);
+		// Only native integers are accepted; floats lose precision above 2^53
+		if (!is_int($number)) {
+			throw new InvalidArgumentException("Input must be an integer (" . gettype($number) . " given)");
+		}
 
 		if ($number < 0) {
-			trigger_error("Negative numbers not supported ($number)",E_USER_ERROR);
+			throw new InvalidArgumentException("Negative numbers not supported ($number)");
 		}
 
 		$ret = "";
 
-		// Number of XX bit chunks it will take to store this number
-		//$groups = ceil(strlen(sprintf('%b', $number)) / self::$bits_per_word);
-		$groups = ceil(log($number + 1) / (self::$bits_per_word * log(2)));
+		// Number of XX bit chunks needed to store this number (integer-only, no float math)
+		$groups = 0;
+		for ($n = $number; $n > 0; $n >>= self::$bits_per_word) {
+			$groups++;
+		}
 
 		for ($i = 0; $i < $groups; $i++) {
-			$section = $number >> (self::$bits_per_word * $i) & (2**self::$bits_per_word - 1);
+			$section = ($number >> (self::$bits_per_word * $i)) & ((1 << self::$bits_per_word) - 1);
 			$word    = ucfirst($list[$section]);
 
 			if (self::$debug) {
@@ -109,7 +113,7 @@ class wordInt {
 		}
 
 		if (!is_readable($file)) {
-			trigger_error("Dictionary file '$file' not found",E_USER_ERROR);
+			throw new RuntimeException("Dictionary file '$file' not found");
 		}
 
 		$i   = file($file);
@@ -119,7 +123,7 @@ class wordInt {
 		$needed = 2**self::$bits_per_word;
 
 		if ($needed > $total) {
-			trigger_error("Not enough data in dictionary file. Need $needed but only found $total.",E_USER_ERROR);
+			throw new RuntimeException("Not enough data in dictionary file. Need $needed but only found $total.");
 		}
 
 		return $ret;
