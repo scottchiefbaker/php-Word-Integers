@@ -126,6 +126,43 @@ test('number_to_string: output uses ucfirst words from the dictionary', function
 	assert_same(wordInt::get_word_list()[1], strtolower(wordInt::number_to_string(1)));
 });
 
+// get_word_list() memoizes per process, so dictionary-size cases run in a fresh PHP
+// process. Returns the child's combined output and exit code.
+function run_with_dictionary(array $words): array {
+	$dict = temp_file("dict_", ".txt");
+	file_put_contents($dict, implode("\n", $words) . "\n");
+
+	$script = temp_file("probe_", ".php");
+	file_put_contents($script, '<?php
+		require ' . var_export(__DIR__ . '/../wordInt.class.php', true) . ';
+		wordInt::$word_file = ' . var_export($dict, true) . ';
+		try {
+			echo count(wordInt::get_word_list());
+		} catch (Throwable $e) {
+			echo get_class($e) . ": " . $e->getMessage();
+			exit(3);
+		}
+	');
+
+	$out = [];
+	exec("php -d error_reporting=-1 " . escapeshellarg($script) . " 2>&1", $out, $code);
+	return [implode("\n", $out), $code];
+}
+
+test('dictionary: too few entries throws RuntimeException', function () {
+	$words = array_slice(wordInt::get_word_list(), 0, 4095);
+	[$out, $code] = run_with_dictionary($words);
+	assert_same(3, $code, "exit code");
+	assert_true(strpos($out, "RuntimeException: Not enough data") !== false, "message, got: $out");
+});
+
+test('dictionary: extra entries are trimmed to 4096', function () {
+	$words = array_merge(wordInt::get_word_list(), ["zzextra"]);
+	[$out, $code] = run_with_dictionary($words);
+	assert_same(0, $code, "exit code");
+	assert_same("4096", $out, "word count");
+});
+
 test('dictionary: contains exactly 4096 unique lowercase words', function () {
 	$list = wordInt::get_word_list();
 	assert_same(4096, count($list), "word count");
