@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Single-class PHP library (`wordInt.class.php`) that encodes integers as CamelCase word strings using a 4096-word dictionary. No Composer, no build step, no CI.
+Single-class PHP library (`wordInt.class.php`) that encodes integers as CamelCase word strings using a 4096-word dictionary. No Composer, no build step. GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests on PHP 8.2–8.6.
 
 ## Commands
 
