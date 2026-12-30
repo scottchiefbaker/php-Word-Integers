@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////////
 
 class wordInt {
-	public static $bits_per_word = 12;
+	const BITS_PER_WORD = 12;
 	public static $debug         = 0;
 	public static $word_file     = __DIR__ . "/dictionary.txt";
 
@@ -71,11 +71,11 @@ class wordInt {
 			// Integer value of this ONE word
 			$num = $ret[$i];
 			// Reject values that would not fit in a PHP int instead of silently wrapping
-			if ($num > (PHP_INT_MAX >> ($i * self::$bits_per_word))) {
+			if ($num > (PHP_INT_MAX >> ($i * self::BITS_PER_WORD))) {
 				throw new OverflowException("String '$str' exceeds the PHP_INT_MAX range");
 			}
 			// Bitshift the number to the left X bits to reconstruct the big integer
-			$int += $num << ($i * self::$bits_per_word);
+			$int += $num << ($i * self::BITS_PER_WORD);
 		}
 
 		return $int;
@@ -98,12 +98,12 @@ class wordInt {
 		// Number of XX bit chunks needed to store this number (integer-only, no float math).
 		// Zero still takes one chunk so the encoding is never empty.
 		$groups = 1;
-		for ($n = $number >> self::$bits_per_word; $n > 0; $n >>= self::$bits_per_word) {
+		for ($n = $number >> self::BITS_PER_WORD; $n > 0; $n >>= self::BITS_PER_WORD) {
 			$groups++;
 		}
 
 		for ($i = 0; $i < $groups; $i++) {
-			$section = ($number >> (self::$bits_per_word * $i)) & ((1 << self::$bits_per_word) - 1);
+			$section = ($number >> (self::BITS_PER_WORD * $i)) & ((1 << self::BITS_PER_WORD) - 1);
 			$word    = ucfirst($list[$section]);
 
 			if (self::$debug) {
@@ -135,7 +135,7 @@ class wordInt {
 		$ret = array_map("trim",$i);
 
 		$total  = count($ret);
-		$needed = 2**self::$bits_per_word;
+		$needed = 2**self::BITS_PER_WORD;
 
 		if ($needed > $total) {
 			throw new RuntimeException("Not enough data in dictionary file. Need $needed but only found $total.");

@@ -10,7 +10,7 @@ Single-class PHP library (`wordInt.class.php`) that encodes integers as CamelCas
 ## Gotchas
 
 - `$word_file` defaults to `__DIR__ . "/dictionary.txt"`. The class must sit next to `dictionary.txt`, or pass the path via `wordInt::$word_file`.
-- The dictionary is trimmed to `2**$bits_per_word` (4096) entries. Extra lines are ignored, and fewer lines throw `RuntimeException`.
+- The dictionary is trimmed to `2**BITS_PER_WORD` (4096) entries. Extra lines are ignored, and fewer lines throw `RuntimeException`.
 - `get_word_list()` and `string_to_number()` memoize per file path. Test anything that depends on a different dictionary in a fresh PHP process (see `run_with_dictionary()` in `unit_tests/tests.php`); an in-process swap is served from cache.
 - Input contract: `number_to_string()` accepts only native `int` (floats and numeric strings throw). `string_to_number()` requires `^(?:[A-Z][a-z]*)+$`, and the empty string throws.
 - Zero encodes as `Aback`, not an empty string.
