@@ -56,6 +56,10 @@ test('number_to_string: rejects numeric strings', function () {
 	assert_throws(fn() => wordInt::number_to_string("5"), InvalidArgumentException::class);
 });
 
+test('number_to_string: rejects non-numeric strings', function () {
+	assert_throws(fn() => wordInt::number_to_string("abc"), InvalidArgumentException::class);
+});
+
 test('number_to_string: rejects negative numbers', function () {
 	assert_throws(fn() => wordInt::number_to_string(-1), InvalidArgumentException::class);
 });
@@ -108,7 +112,7 @@ test('string_to_number: unknown word throws InvalidArgumentException', function 
 });
 
 test('round trip: integers survive number -> string -> number', function () {
-	$values = [1, 2, 4095, 4096, 4097, 2**24, 2**24 + 1, 2**53 + 1, PHP_INT_MAX - 1, PHP_INT_MAX];
+	$values = [0, 1, 2, 4095, 4096, 4097, 2**24, 2**24 + 1, 2**53 + 1, PHP_INT_MAX - 1, PHP_INT_MAX];
 	foreach ($values as $n) {
 		$word = wordInt::number_to_string($n);
 		assert_same($n, wordInt::string_to_number($word), "round trip of $n via '$word'");
